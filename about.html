@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import picture, heading %}
+{% block title %}Conheça Paraisópolis · {{ c['site.name'] }}{% endblock %}
+{% block description %}Localização, história, formação, cultura, comércio e cotidiano de Paraisópolis, na zona sul de São Paulo.{% endblock %}
+{% block content %}
+<section class="relative flex min-h-[70svh] items-end overflow-hidden pt-32">
+  <div class="absolute -inset-y-[15%] inset-x-0" data-parallax="0.25">
+    {{ picture(c['about.image'], "Vista de Paraisópolis", "kenburns", "Foto da seção a ser adicionada pelo painel") }}
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/30"></div>
+  <div class="relative mx-auto w-full max-w-7xl px-5 pb-20">
+    <p class="reveal text-xs font-semibold uppercase tracking-[0.4em] text-sun">Conheça</p>
+    <h1 class="mt-4 font-display text-6xl leading-[0.9] md:text-9xl" data-split>PARAISÓPOLIS</h1>
+    <p class="reveal mt-6 max-w-2xl text-lg text-white/80" style="--d:300ms">{{ c['about.location'] }}</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-5 py-24">
+  {{ heading("Ponto de partida", "Onde fica e de onde vem") }}
+  <div class="grid gap-6 md:grid-cols-2">
+    <article class="reveal card-glass rounded-3xl p-8 md:p-10">
+      <h3 class="font-display text-4xl text-sun">Localização</h3>
+      <p class="mt-4 leading-relaxed text-white/80">{{ c['about.location'] }}</p>
+    </article>
+    <article class="reveal card-glass rounded-3xl p-8 md:p-10" style="--d:150ms">
+      <h3 class="font-display text-4xl text-sun">História</h3>
+      <p class="mt-4 leading-relaxed text-white/80">{{ c['about.history'] }}</p>
+    </article>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-5 pb-24">
+  {{ heading("Trajetória", "Formação e crescimento") }}
+  <div class="grid items-center gap-12 md:grid-cols-2">
+    <figure class="reveal-img relative aspect-[4/5] overflow-hidden rounded-3xl">
+      {{ picture(c['about.image'], "Ruas da comunidade", "", "Foto de ruas a ser adicionada pelo painel") }}
+    </figure>
+    <div class="reveal space-y-6 text-lg leading-relaxed text-white/80">
+      <p>{{ c['about.growth'] }}</p>
+      <p>{{ c['about.importance'] }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto grid max-w-7xl gap-6 px-5 pb-24 md:grid-cols-2 lg:grid-cols-3">
+  {% for title, key in [("Cultura local", "about.culture"), ("Comércio", "about.commerce"), ("Cotidiano dos moradores", "about.daily"), ("Projetos sociais", "about.social")] %}
+    <article class="reveal tilt card-glass rounded-3xl p-8" style="--d:{{ loop.index0 * 120 }}ms">
+      <h3 class="font-display text-3xl">{{ title }}</h3>
+      <p class="mt-4 text-sm leading-relaxed text-white/70">{{ c[key] }}</p>
+    </article>
+  {% endfor %}
+</section>
+
+<section class="mx-auto max-w-5xl px-5 pb-32 text-center">
+  <p class="reveal font-display text-4xl leading-tight md:text-6xl">Uma comunidade que faz parte de São Paulo.</p>
+  <div class="reveal mt-10">
+    <a href="/escola-paulo-freire" class="btn-primary">Conhecer a Escola Paulo Freire</a>
+  </div>
+</section>
+{% endblock %}

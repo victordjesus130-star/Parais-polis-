@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import picture, heading %}
+{% block title %}Escola Paulo Freire · {{ c['site.name'] }}{% endblock %}
+{% block description %}A Escola Paulo Freire e o papel da educação para crianças e jovens de Paraisópolis.{% endblock %}
+{% block content %}
+<section class="relative flex min-h-[90svh] items-center overflow-hidden pt-32">
+  <div class="absolute -inset-y-[15%] inset-x-0" data-parallax="0.25">
+    {{ picture(c['school.image'], "Estudantes e sala de aula da Escola Paulo Freire", "kenburns", "Foto da escola: somente se autorizada, a ser adicionada pelo painel") }}
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/30"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="relative mx-auto w-full max-w-7xl px-5">
+    <p class="reveal text-xs font-semibold uppercase tracking-[0.4em] text-sun">Escola Paulo Freire</p>
+    <h1 class="mt-5 max-w-4xl font-display text-6xl leading-[0.9] md:text-8xl" data-split>EDUCAÇÃO QUE TRANSFORMA O FUTURO.</h1>
+    <p class="reveal mt-8 max-w-2xl text-lg text-white/80" style="--d:350ms">{{ c['school.intro'] }}</p>
+    {% if c['link.escola'] %}
+    <div class="reveal mt-10" style="--d:500ms"><a href="{{ c['link.escola'] }}" target="_blank" rel="noopener" class="btn-primary">Conhecer a escola</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-5 py-24">
+  {{ heading("Por que importa", "A educação abre caminhos") }}
+  <div class="grid items-start gap-12 md:grid-cols-2">
+    <div class="reveal space-y-6 text-lg leading-relaxed text-white/80">
+      <p>{{ c['school.importance'] }}</p>
+      <p>{{ c['school.transformation'] }}</p>
+    </div>
+    <div class="reveal-img relative aspect-square overflow-hidden rounded-3xl">
+      {{ picture(c['school.image'], "Atividade escolar", "", "Foto da escola a ser adicionada (somente se autorizada)") }}
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto grid max-w-7xl gap-6 px-5 pb-24 md:grid-cols-3">
+  {% for title, key in [("Aprendizado", "school.learning"), ("Desenvolvimento dos estudantes", "school.learning"), ("Papel dos professores", "school.teachers")] %}
+    <article class="reveal tilt card-glass rounded-3xl p-8" style="--d:{{ loop.index0 * 120 }}ms">
+      <h3 class="font-display text-3xl text-sun">{{ title }}</h3>
+      <p class="mt-4 text-sm leading-relaxed text-white/70">{{ c[key] }}</p>
+    </article>
+  {% endfor %}
+</section>
+
+<section class="relative overflow-hidden py-32">
+  <div class="absolute inset-0 bg-gradient-to-br from-deep via-abyss to-ink" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-4xl px-5 text-center">
+    <p class="reveal font-display text-5xl leading-tight md:text-7xl">Conhecimento é esperança em movimento.</p>
+    <p class="reveal mx-auto mt-6 max-w-2xl text-white/70" style="--d:200ms">{{ c['school.transformation'] }}</p>
+  </div>
+</section>
+{% endblock %}

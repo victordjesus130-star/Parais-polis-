@@ -1,0 +1,132 @@
+{% extends "admin/base.html" %}
+{% block title %}Painel · Paraisópolis{% endblock %}
+{% block body %}
+<div x-data="{ tab: (location.hash || '#conteudo').slice(1) }" x-init="window.addEventListener('hashchange', () => tab = location.hash.slice(1) || 'conteudo')" class="mx-auto max-w-6xl px-5 py-10">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.3em] text-sun">Administração</p>
+      <h1 class="font-display text-5xl">Painel do site</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="/" target="_blank" rel="noopener" class="btn-ghost text-sm">Ver site</a>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="btn-ghost text-sm">Sair</button>
+      </form>
+    </div>
+  </header>
+
+  {% if flash %}
+    <div role="status" class="mt-6 rounded-2xl px-5 py-4 text-sm {% if flash.ok %}bg-emerald-500/15 text-emerald-200{% else %}bg-red-500/15 text-red-200{% endif %}">{{ flash.msg }}</div>
+  {% endif %}
+
+  <nav class="mt-8 flex gap-2 border-b border-white/10" aria-label="Seções do painel">
+    {% for id, label in [("conteudo", "Conteúdo"), ("galeria", "Galeria"), ("curiosidades", "Curiosidades")] %}
+      <a href="#{{ id }}" class="tab-link" :class="tab === '{{ id }}' && 'is-on'" @click="tab = '{{ id }}'">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  <!-- CONTEÚDO -->
+  <section id="conteudo" x-show="tab === 'conteudo'" class="mt-8">
+    <form method="post" action="/admin/content" class="space-y-10">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% for group, fields in groups.items() %}
+      <fieldset class="card-glass space-y-6 rounded-3xl p-6 md:p-8">
+        <legend class="px-2 font-display text-3xl text-sun">{{ group }}</legend>
+        {% for key, label, kind in fields %}
+        <div class="space-y-2">
+          <label for="f-{{ key }}" class="text-xs uppercase tracking-widest text-white/60">{{ label }}</label>
+          {% if kind == 'long' %}
+            <textarea id="f-{{ key }}" name="c:{{ key }}" rows="4" maxlength="3000" class="input">{{ values[key] }}</textarea>
+          {% elif kind == 'text' %}
+            <input id="f-{{ key }}" name="c:{{ key }}" maxlength="200" value="{{ values[key] }}" class="input">
+          {% else %}
+            <input id="f-{{ key }}" name="c:{{ key }}" maxlength="500" value="{{ values[key] }}" class="input" placeholder="https://… ou /static/…" inputmode="url">
+            {% if kind == 'image' and values[key] %}
+              <img src="{{ values[key] }}" alt="Pré-visualização" class="mt-2 h-24 rounded-xl object-cover" loading="lazy">
+            {% endif %}
+          {% endif %}
+        </div>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+      <div class="sticky bottom-4 flex justify-end">
+        <button type="submit" class="btn-primary shadow-2xl">Salvar alterações</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- GALERIA -->
+  <section id="galeria" x-show="tab === 'galeria'" x-cloak class="mt-8 space-y-10">
+    <form method="post" action="/admin/gallery" class="card-glass grid gap-4 rounded-3xl p-6 md:grid-cols-2">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h2 class="font-display text-3xl text-sun md:col-span-2">Nova imagem</h2>
+      <label class="block md:col-span-2"><span class="text-xs uppercase tracking-widest text-white/60">Endereço da imagem</span>
+        <input name="image_url" required maxlength="500" class="input mt-2" placeholder="https://… ou /static/img/…"></label>
+      <label class="block"><span class="text-xs uppercase tracking-widest text-white/60">Legenda</span>
+        <input name="caption" required maxlength="200" class="input mt-2"></label>
+      <label class="block"><span class="text-xs uppercase tracking-widest text-white/60">Categoria</span>
+        <select name="category" class="input mt-2">{% for cat in gallery_categories %}<option>{{ cat }}</option>{% endfor %}</select></label>
+      <label class="block"><span class="text-xs uppercase tracking-widest text-white/60">Ordem (0 = primeiro)</span>
+        <input name="position" type="number" min="0" max="9999" value="0" class="input mt-2"></label>
+      <div class="flex items-end"><button class="btn-primary">Adicionar</button></div>
+    </form>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for item in gallery %}
+      <article class="card-glass overflow-hidden rounded-2xl">
+        <div class="aspect-video bg-deep/40">
+          {% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.caption }}" loading="lazy" class="h-full w-full object-cover">{% else %}<div class="placeholder"><span>Sem imagem</span></div>{% endif %}
+        </div>
+        <div class="space-y-2 p-4">
+          <p class="font-semibold">{{ item.caption }}</p>
+          <p class="text-xs text-white/50">{{ item.category }} · {% if item.published %}publicada{% else %}oculta{% endif %}</p>
+          <div class="flex gap-2 pt-2">
+            <form method="post" action="/admin/gallery/{{ item.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn-ghost px-4 py-2 text-xs">{% if item.published %}Ocultar{% else %}Publicar{% endif %}</button></form>
+            <form method="post" action="/admin/gallery/{{ item.id }}/delete" onsubmit="return confirm('Remover esta imagem?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="rounded-full border border-red-400/50 px-4 py-2 text-xs text-red-200 hover:bg-red-500/20">Remover</button></form>
+          </div>
+        </div>
+      </article>
+      {% else %}
+        <p class="text-white/60">Nenhuma imagem cadastrada.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- CURIOSIDADES -->
+  <section id="curiosidades" x-show="tab === 'curiosidades'" x-cloak class="mt-8 space-y-10">
+    <form method="post" action="/admin/curiosities" class="card-glass grid gap-4 rounded-3xl p-6 md:grid-cols-2">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h2 class="font-display text-3xl text-sun md:col-span-2">Nova curiosidade</h2>
+      <label class="block"><span class="text-xs uppercase tracking-widest text-white/60">Título</span>
+        <input name="title" required maxlength="120" class="input mt-2"></label>
+      <label class="block"><span class="text-xs uppercase tracking-widest text-white/60">Categoria</span>
+        <select name="category" class="input mt-2">{% for cat in curiosity_categories %}<option>{{ cat }}</option>{% endfor %}</select></label>
+      <label class="block md:col-span-2"><span class="text-xs uppercase tracking-widest text-white/60">Texto</span>
+        <textarea name="text" required maxlength="600" rows="3" class="input mt-2"></textarea></label>
+      <label class="block md:col-span-2"><span class="text-xs uppercase tracking-widest text-white/60">Fonte (obrigatória)</span>
+        <input name="source" required maxlength="200" class="input mt-2" placeholder="Ex.: IBGE, Censo 2010, tabela X"></label>
+      <div class="md:col-span-2"><button class="btn-primary">Adicionar curiosidade</button></div>
+    </form>
+
+    <div class="space-y-4">
+      {% for item in curiosities %}
+      <article class="card-glass flex flex-wrap items-start justify-between gap-4 rounded-2xl p-5">
+        <div class="max-w-2xl">
+          <p class="text-[11px] uppercase tracking-[0.3em] text-sun">{{ item.category }} · {% if item.published %}publicada{% else %}oculta{% endif %}</p>
+          <h3 class="mt-1 font-display text-2xl">{{ item.title }}</h3>
+          <p class="mt-1 text-sm text-white/70">{{ item.text }}</p>
+          <p class="mt-2 text-xs text-white/50">Fonte: {{ item.source }}</p>
+        </div>
+        <div class="flex gap-2">
+          <form method="post" action="/admin/curiosities/{{ item.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn-ghost px-4 py-2 text-xs">{% if item.published %}Ocultar{% else %}Publicar{% endif %}</button></form>
+          <form method="post" action="/admin/curiosities/{{ item.id }}/delete" onsubmit="return confirm('Remover esta curiosidade?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="rounded-full border border-red-400/50 px-4 py-2 text-xs text-red-200 hover:bg-red-500/20">Remover</button></form>
+        </div>
+      </article>
+      {% else %}
+        <p class="text-white/60">Nenhuma curiosidade cadastrada.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

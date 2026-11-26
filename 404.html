@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada · {{ c['site.name'] }}{% endblock %}
+{% block content %}
+<section class="flex min-h-[80svh] items-center justify-center px-5 pt-32 text-center">
+  <div>
+    <p class="font-display text-[8rem] leading-none text-sun md:text-[12rem]">404</p>
+    <p class="mt-4 text-xl text-white/70">Esta página não existe ou foi movida.</p>
+    <a href="/" class="btn-primary mt-10 inline-block">Voltar ao início</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Curiosidades · {{ c['site.name'] }}{% endblock %}
+{% block description %}Curiosidades sobre Paraisópolis, cultura local, história, educação e iniciativas comunitárias, com fontes indicadas.{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-7xl px-5 pt-40 pb-16" x-data="{ filter: 'Todas' }">
+  <p class="reveal text-xs font-semibold uppercase tracking-[0.4em] text-sun">Curiosidades</p>
+  <h1 class="mt-4 font-display text-6xl leading-[0.9] md:text-8xl" data-split>VOCÊ SABIA?</h1>
+  <p class="reveal mt-6 max-w-2xl text-white/70">{{ c['curiosities.intro'] }}</p>
+
+  {% set cats = ['Todas'] + (items|map(attribute='category')|unique|list) %}
+  <div class="mt-10 flex flex-wrap gap-2" role="tablist">
+    {% for cat in cats %}
+      <button type="button" role="tab" class="chip" :class="filter === '{{ cat }}' && 'is-on'" @click="filter = '{{ cat }}'">{{ cat }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {% for item in items %}
+    <article class="reveal tilt card-glass flex flex-col rounded-3xl p-8" x-show="filter === 'Todas' || filter === '{{ item.category }}'" x-transition.opacity style="--d:{{ loop.index0 * 90 }}ms">
+      <span class="text-[11px] uppercase tracking-[0.3em] text-sun">{{ item.category }}</span>
+      <h2 class="mt-4 font-display text-4xl leading-none">{{ item.title }}</h2>
+      <p class="mt-4 flex-1 text-sm leading-relaxed text-white/75">{{ item.text }}</p>
+      <p class="mt-6 border-t border-white/10 pt-4 text-xs text-white/50">Fonte: {{ item.source }}</p>
+    </article>
+    {% else %}
+      <p class="col-span-full text-white/60">As curiosidades serão cadastradas pelo painel administrativo.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

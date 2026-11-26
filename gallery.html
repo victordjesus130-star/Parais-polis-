@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import picture %}
+{% block title %}Galeria · {{ c['site.name'] }}{% endblock %}
+{% block description %}Fotografias de Paraisópolis: ruas, comércio, cultura, educação e cotidiano.{% endblock %}
+{% block extra_head %}<script id="gallery-data" type="application/json">{{ gallery_json|safe }}</script>{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-7xl px-5 pt-40 pb-10" x-data="gallery()">
+  <p class="reveal text-xs font-semibold uppercase tracking-[0.4em] text-sun">Galeria</p>
+  <h1 class="mt-4 font-display text-6xl leading-[0.9] md:text-8xl" data-split>IMAGENS DA COMUNIDADE</h1>
+  <p class="reveal mt-6 max-w-2xl text-white/70">{{ c['gallery.intro'] }}</p>
+
+  <div class="mt-10 flex flex-wrap gap-2" role="tablist" aria-label="Filtrar por categoria">
+    <template x-for="cat in categories" :key="cat">
+      <button type="button" role="tab" class="chip" :class="filter === cat && 'is-on'" :aria-selected="(filter === cat).toString()" @click="filter = cat; idx = 0" x-text="cat"></button>
+    </template>
+  </div>
+
+  <div class="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+    <template x-for="(item, i) in visible" :key="i">
+      <button type="button" class="zoom group relative aspect-[4/5] overflow-hidden rounded-2xl text-left transition-transform duration-500 hover:-translate-y-1" @click="show(i)" :aria-label="'Ampliar: ' + item.caption">
+        <template x-if="item.image_url">
+          <img :src="item.image_url" :alt="item.caption" loading="lazy" decoding="async" class="h-full w-full object-cover">
+        </template>
+        <template x-if="!item.image_url">
+          <div class="placeholder"><span>Imagem a ser adicionada</span></div>
+        </template>
+        <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink to-transparent p-4 text-sm" x-text="item.caption"></span>
+      </button>
+    </template>
+  </div>
+
+  {% if not items %}
+    <p class="mt-10 text-center text-white/60">A galeria será preenchida pelo painel administrativo.</p>
+  {% endif %}
+
+  <!-- Visualização ampliada -->
+  <div x-cloak x-show="open" x-transition.opacity class="fixed inset-0 z-[80] flex items-center justify-center bg-ink/95 p-4 backdrop-blur-md" @click.self="close()" @keydown.escape.window="close()" @keydown.arrow-right.window="next()" @keydown.arrow-left.window="prev()" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+    <div class="relative max-h-full w-full max-w-5xl" x-show="open" x-transition:enter="transition duration-500" x-transition:enter-start="opacity-0 scale-95">
+      <template x-if="open && open.image_url"><img :src="open.image_url" :alt="open.caption" class="max-h-[78vh] w-full rounded-2xl object-contain"></template>
+      <template x-if="open && !open.image_url"><div class="placeholder aspect-video rounded-2xl"><span>Imagem a ser adicionada</span></div></template>
+      <p class="mt-4 text-center font-display text-3xl" x-text="open && open.caption"></p>
+      <p class="mt-1 text-center text-xs uppercase tracking-[0.3em] text-sun" x-text="open && open.category"></p>
+    </div>
+    <button type="button" class="absolute right-5 top-5 text-3xl" @click="close()" aria-label="Fechar">×</button>
+    <button type="button" class="absolute left-3 top-1/2 text-4xl md:left-8" @click="prev()" aria-label="Anterior">‹</button>
+    <button type="button" class="absolute right-3 top-1/2 text-4xl md:right-8" @click="next()" aria-label="Próxima">›</button>
+  </div>
+</section>
+{% endblock %}

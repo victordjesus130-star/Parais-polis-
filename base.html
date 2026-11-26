@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Painel · Paraisópolis{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { ink: '#02040a', deep: '#0a1f44', sun: '#f5b301' },
+      fontFamily: { display: ['Impact', 'sans-serif'] } } } };
+  </script>
+</head>
+<body class="min-h-screen bg-ink font-sans text-white antialiased">
+  {% block body %}{% endblock %}
+  <script src="/static/js/app.js" defer></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</body>
+</html>

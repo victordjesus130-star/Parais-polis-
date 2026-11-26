@@ -1,0 +1,15 @@
+{# Imagem real ou placeholder elegante quando a URL ainda não foi cadastrada no painel. #}
+{% macro picture(url, alt, classes="", label="Imagem a ser adicionada pelo painel") -%}
+  {%- if url -%}
+    <img src="{{ url }}" alt="{{ alt }}" loading="lazy" decoding="async" class="h-full w-full object-cover {{ classes }}">
+  {%- else -%}
+    <div class="placeholder {{ classes }}" role="img" aria-label="{{ label }}"><span>{{ label }}</span></div>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro heading(eyebrow, title) -%}
+  <header class="reveal mb-14 max-w-3xl">
+    <p class="text-xs font-semibold uppercase tracking-[0.4em] text-sun">{{ eyebrow }}</p>
+    <h2 class="mt-4 font-display text-5xl leading-none md:text-7xl" data-split>{{ title }}</h2>
+  </header>
+{%- endmacro %}
